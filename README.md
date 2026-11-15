@@ -1,3 +1,13 @@
+---
+title: Universal File Converter & ZeroBlur Studio
+emoji: ⚡
+colorFrom: blue
+colorTo: purple
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # Universal File Format Converter & ZeroBlur Engine Studio
 
 A high-performance FastAPI web application for converting images, spreadsheets, structured documents, and mastering social video with the **ZeroBlur Engine**, featuring automatic permanent file hosting, mobile chunked uploads, and interactive multi-theme dashboards.
