@@ -955,6 +955,29 @@ def test_direct_gallery_access():
     assert "Tap here to open your Gallery" in res.text
 
 
+def test_hybrid_static_app_build():
+    """Verify Hybrid Static App build output and client-side photo converter hooks."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    index_html = root / "docs" / "index.html"
+    nojekyll = root / "docs" / ".nojekyll"
+    assert index_html.exists()
+    assert nojekyll.exists()
+
+    html = index_html.read_text(encoding="utf-8")
+    assert "RENDER_BACKEND_URL" in html
+    assert "IS_STATIC_HOST" in html
+    assert "convertImageLocally" in html
+    assert "prewarmBackend" in html
+    assert "resolveBackendUrl" in html
+    assert "zeroblur" not in html.lower()
+
+    res = client.get("/")
+    assert res.status_code == 200
+    assert "convertImageLocally" in res.text
+    assert "resolveBackendUrl" in res.text
+
+
 
 
 

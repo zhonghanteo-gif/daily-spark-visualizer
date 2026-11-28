@@ -5662,6 +5662,117 @@ HTML_DASHBOARD = r"""<!DOCTYPE html>
             progressStatus.textContent = '0%';
         }
 
+        // Hybrid Static App (HSA) backend routing & on-device photo conversion
+        const RENDER_BACKEND_URL = 'https://universal-file-converter-xmxl.onrender.com';
+        const IS_STATIC_HOST = !['localhost', '127.0.0.1', 'testserver'].includes(window.location.hostname)
+            && !window.location.hostname.endsWith('.onrender.com');
+        const API_BASE = IS_STATIC_HOST ? RENDER_BACKEND_URL : '';
+
+        function resolveBackendUrl(u) {
+            if (!u) return u;
+            if (u.startsWith('http://') || u.startsWith('https://') || u.startsWith('blob:') || u.startsWith('data:')) {
+                return u;
+            }
+            return API_BASE + u;
+        }
+
+        function formatLocalBytes(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        function canConvertImageLocally(file, format) {
+            if (!IS_STATIC_HOST) return false;
+            const target = (format || '').toLowerCase();
+            if (!['webp', 'png', 'jpg', 'jpeg'].includes(target)) return false;
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+            if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'].includes(ext)) return true;
+            const mime = (file.type || '').toLowerCase();
+            return mime.startsWith('image/') && !mime.includes('heic') && !mime.includes('heif') && !mime.includes('svg');
+        }
+
+        async function convertImageLocally(file, format, isBw) {
+            const target = format === 'jpeg' ? 'jpg' : format.toLowerCase();
+            const mimeMap = { webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg' };
+            const outMime = mimeMap[target] || 'image/webp';
+            const inputUrl = URL.createObjectURL(file);
+
+            try {
+                const img = await new Promise((resolve, reject) => {
+                    const el = new Image();
+                    el.onload = () => resolve(el);
+                    el.onerror = () => reject(new Error(`Unable to decode ${file.name} in browser`));
+                    el.src = inputUrl;
+                });
+
+                let w = img.naturalWidth || img.width;
+                let h = img.naturalHeight || img.height;
+                const maxDim = 4096;
+                if (Math.max(w, h) > maxDim) {
+                    const scale = maxDim / Math.max(w, h);
+                    w = Math.max(1, Math.round(w * scale));
+                    h = Math.max(1, Math.round(h * scale));
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+
+                if (target === 'jpg') {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, w, h);
+                }
+                ctx.drawImage(img, 0, 0, w, h);
+
+                if (isBw) {
+                    const imageData = ctx.getImageData(0, 0, w, h);
+                    const data = imageData.data;
+                    for (let i = 0; i < data.length; i += 4) {
+                        const gray = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+                        data[i] = gray;
+                        data[i + 1] = gray;
+                        data[i + 2] = gray;
+                    }
+                    ctx.putImageData(imageData, 0, 0);
+                }
+
+                const blob = await new Promise((resolve, reject) => {
+                    canvas.toBlob(
+                        (b) => (b ? resolve(b) : reject(new Error(`Failed to encode ${file.name} as ${target.toUpperCase()}`))),
+                        outMime,
+                        0.92
+                    );
+                });
+
+                const blobUrl = URL.createObjectURL(blob);
+                const dotIdx = file.name.lastIndexOf('.');
+                const baseName = dotIdx > 0 ? file.name.slice(0, dotIdx) : file.name;
+                return {
+                    original: file.name,
+                    hosted_name: `${baseName}.${target}`,
+                    url: blobUrl,
+                    download_url: blobUrl,
+                    ext: target,
+                    size_formatted: formatLocalBytes(blob.size),
+                    status: 'ok',
+                    local: true
+                };
+            } finally {
+                URL.revokeObjectURL(inputUrl);
+            }
+        }
+
+        function prewarmBackend() {
+            if (!IS_STATIC_HOST) return;
+            fetch(`${API_BASE}/api/diagnostics`)
+                .then(res => {
+                    if (res.ok) loadHostedFiles();
+                })
+                .catch(() => {});
+        }
+
         // Chunked file upload
         async function uploadChunked(file, format, isBw) {
             const CHUNK_SIZE = 768 * 1024;
@@ -5682,7 +5793,7 @@ HTML_DASHBOARD = r"""<!DOCTYPE html>
                 formData.append('black_and_white', isBw ? 'true' : 'false');
                 formData.append('chunk', chunkBlob, file.name);
 
-                const res = await fetch('/api/upload-chunk', {
+                const res = await fetch(`${API_BASE}/api/upload-chunk`, {
                     method: 'POST',
                     body: formData
                 });
@@ -5718,47 +5829,62 @@ HTML_DASHBOARD = r"""<!DOCTYPE html>
 
             const format = targetFormat.value;
             const isBw = bwConvertOption ? bwConvertOption.checked : false;
-            const useChunks = mobileShield.checked || stagedFilesList.some(f => f.size > 1.5 * 1024 * 1024);
+            const localFiles = stagedFilesList.filter(f => canConvertImageLocally(f, format));
+            const cloudFiles = stagedFilesList.filter(f => !canConvertImageLocally(f, format));
+            const useChunks = mobileShield.checked || cloudFiles.some(f => f.size > 1.5 * 1024 * 1024);
             const allResults = [];
             let hasErrors = false;
 
             try {
-                if (useChunks) {
-                    // Chunked upload sequentially
-                    for (let fIdx = 0; fIdx < stagedFilesList.length; fIdx++) {
-                        const file = stagedFilesList[fIdx];
-                        updateProgress(0, `Uploading ${file.name}...`);
-                        const results = await uploadChunked(file, format, isBw);
-                        if (results) {
-                            allResults.push(...results);
+                for (let lIdx = 0; lIdx < localFiles.length; lIdx++) {
+                    const file = localFiles[lIdx];
+                    updateProgress(((lIdx + 0.5) / stagedFilesList.length) * 100, `Converting ${file.name} on device...`);
+                    try {
+                        const localRes = await convertImageLocally(file, format, isBw);
+                        allResults.push(localRes);
+                    } catch (localErr) {
+                        cloudFiles.push(file);
+                    }
+                }
+
+                if (cloudFiles.length > 0) {
+                    if (useChunks) {
+                        // Chunked upload sequentially
+                        for (let fIdx = 0; fIdx < cloudFiles.length; fIdx++) {
+                            const file = cloudFiles[fIdx];
+                            updateProgress(0, `Uploading ${file.name}...`);
+                            const results = await uploadChunked(file, format, isBw);
+                            if (results) {
+                                allResults.push(...results);
+                            }
                         }
-                    }
-                } else {
-                    // Standard single batch POST
-                    updateProgress(40, 'Uploading files...');
-                    const formData = new FormData();
-                    formData.append('target_format', format);
-                    formData.append('black_and_white', isBw ? 'true' : 'false');
-                    stagedFilesList.forEach(file => formData.append('files', file));
+                    } else {
+                        // Standard single batch POST
+                        updateProgress(40, 'Uploading files...');
+                        const formData = new FormData();
+                        formData.append('target_format', format);
+                        formData.append('black_and_white', isBw ? 'true' : 'false');
+                        cloudFiles.forEach(file => formData.append('files', file));
 
-                    const response = await fetch('/api/convert', {
-                        method: 'POST',
-                        body: formData
-                    });
+                        const response = await fetch(`${API_BASE}/api/convert`, {
+                            method: 'POST',
+                            body: formData
+                        });
 
-                    if (!response.ok) {
-                        const errText = await response.text();
-                        let errMsg = 'Server error ' + response.status;
-                        try {
-                            const parsed = JSON.parse(errText);
-                            if (parsed.detail) errMsg = parsed.detail;
-                        } catch (_) {}
-                        throw new Error(errMsg);
-                    }
+                        if (!response.ok) {
+                            const errText = await response.text();
+                            let errMsg = 'Server error ' + response.status;
+                            try {
+                                const parsed = JSON.parse(errText);
+                                if (parsed.detail) errMsg = parsed.detail;
+                            } catch (_) {}
+                            throw new Error(errMsg);
+                        }
 
-                    const data = await response.json();
-                    if (data.results) {
-                        allResults.push(...data.results);
+                        const data = await response.json();
+                        if (data.results) {
+                            allResults.push(...data.results);
+                        }
                     }
                 }
 
@@ -5768,9 +5894,12 @@ HTML_DASHBOARD = r"""<!DOCTYPE html>
                 let html = '<div style="font-weight:600; margin-bottom:8px;">Conversion Results:</div>';
                 allResults.forEach(res => {
                     if (res.status === 'ok') {
+                        const hrefUrl = resolveBackendUrl(res.url);
+                        const downloadAttr = res.local ? ` download="${res.hosted_name}"` : ' target="_blank"';
+                        const localBadge = res.local ? ' <span style="color:#34d399; font-size:0.78rem; font-weight:600;">⚡ Instant (On-Device)</span>' : '';
                         html += `
                             <div class="result-item">
-                                <span>&#10003; <strong>${res.original}</strong> &rarr; <a href="${res.url}" target="_blank" style="color:#60a5fa; text-decoration:underline;">${res.hosted_name}</a> (${res.size_formatted})</span>
+                                <span>&#10003; <strong>${res.original}</strong> &rarr; <a href="${hrefUrl}"${downloadAttr} style="color:#60a5fa; text-decoration:underline;">${res.hosted_name}</a> (${res.size_formatted})${localBadge}</span>
                             </div>
                         `;
                     } else {
@@ -5789,11 +5918,13 @@ HTML_DASHBOARD = r"""<!DOCTYPE html>
 
                 stagedFilesList = [];
                 renderStagedFiles();
-                loadHostedFiles();
+                if (cloudFiles.length > 0) {
+                    loadHostedFiles();
+                }
             } catch (err) {
                 let msg = err.message || 'Unknown network error';
                 showStatus('Error: ' + msg, 'error');
-                fetch('/api/client-log', {
+                fetch(`${API_BASE}/api/client-log`, {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({
@@ -5820,11 +5951,15 @@ HTML_DASHBOARD = r"""<!DOCTYPE html>
         // Hosted files loading & rendering
         async function loadHostedFiles() {
             try {
-                const response = await fetch('/api/files');
+                const response = await fetch(`${API_BASE}/api/files`);
                 allHostedFiles = await response.json();
                 renderHostedFiles();
             } catch (err) {
-                filesContainer.innerHTML = '<div class="empty-state" style="color:#ef4444;">Failed to load hosted files.</div>';
+                if (IS_STATIC_HOST) {
+                    filesContainer.innerHTML = '<div class="empty-state" style="color:#94a3b8;">Cloud files are waking up in the background... (Instant photo conversion above is ready now!)</div>';
+                } else {
+                    filesContainer.innerHTML = '<div class="empty-state" style="color:#ef4444;">Failed to load hosted files.</div>';
+                }
             }
         }
 
@@ -5862,13 +5997,15 @@ HTML_DASHBOARD = r"""<!DOCTYPE html>
         }
 
         function renderListCard(file) {
-            const fullUrl = window.location.origin + file.url;
+            const resolvedUrl = resolveBackendUrl(file.url);
+            const resolvedDownloadUrl = resolveBackendUrl(file.download_url);
+            const fullUrl = resolvedUrl.startsWith('http') ? resolvedUrl : (window.location.origin + resolvedUrl);
             return `
                 <div class="file-card">
                     <div class="file-info">
                         <span class="file-badge">.${file.ext}</span>
                         <div style="overflow:hidden;">
-                            <a href="${file.url}" target="_blank" class="file-name" title="${file.name}">${file.name}</a>
+                            <a href="${resolvedUrl}" target="_blank" class="file-name" title="${file.name}">${file.name}</a>
                             <div class="file-meta">${file.size_formatted} &bull; ${file.modified}</div>
                         </div>
                     </div>
@@ -5880,7 +6017,7 @@ HTML_DASHBOARD = r"""<!DOCTYPE html>
                             </svg>
                             <span>Copy Link</span>
                         </button>
-                        <a href="${file.download_url}" class="btn-action download" title="Direct Download">
+                        <a href="${resolvedDownloadUrl}" class="btn-action download" title="Direct Download">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                                 <polyline points="7 10 12 15 17 10"></polyline>
@@ -5900,10 +6037,12 @@ HTML_DASHBOARD = r"""<!DOCTYPE html>
         }
 
         function renderGridCard(file) {
-            const fullUrl = window.location.origin + file.url;
+            const resolvedUrl = resolveBackendUrl(file.url);
+            const resolvedDownloadUrl = resolveBackendUrl(file.download_url);
+            const fullUrl = resolvedUrl.startsWith('http') ? resolvedUrl : (window.location.origin + resolvedUrl);
             let thumb = `<div class="grid-icon-doc">📄</div>`;
             if (file.is_image) {
-                thumb = `<img src="${file.url}" alt="${file.name}" loading="lazy">`;
+                thumb = `<img src="${resolvedUrl}" alt="${file.name}" loading="lazy">`;
             }
 
             return `
@@ -5913,12 +6052,12 @@ HTML_DASHBOARD = r"""<!DOCTYPE html>
                     </div>
                     <div class="grid-body">
                         <div>
-                            <a href="${file.url}" target="_blank" class="grid-name" title="${file.name}">${file.name}</a>
+                            <a href="${resolvedUrl}" target="_blank" class="grid-name" title="${file.name}">${file.name}</a>
                             <div class="grid-meta">${file.size_formatted} &bull; .${file.ext}</div>
                         </div>
                         <div class="grid-actions">
                             <button class="btn-action" onclick="copyFileLink('${fullUrl}', this)">Copy</button>
-                            <a href="${file.download_url}" class="btn-action download">Get</a>
+                            <a href="${resolvedDownloadUrl}" class="btn-action download">Get</a>
                             <button class="btn-action delete" onclick="deleteFile('${file.name}')">&times;</button>
                         </div>
                     </div>
@@ -5950,7 +6089,7 @@ HTML_DASHBOARD = r"""<!DOCTYPE html>
         window.deleteFile = async function(name) {
             if (!confirm(`Are you sure you want to permanently delete "${name}"?`)) return;
             try {
-                const res = await fetch(`/api/files/${encodeURIComponent(name)}`, { method: 'DELETE' });
+                const res = await fetch(`${API_BASE}/api/files/${encodeURIComponent(name)}`, { method: 'DELETE' });
                 if (!res.ok) throw new Error('Deletion failed: ' + res.status);
                 loadHostedFiles();
             } catch (err) {
@@ -5989,7 +6128,7 @@ HTML_DASHBOARD = r"""<!DOCTYPE html>
         // Diagnostics Modal
         async function loadDiagnostics() {
             try {
-                const res = await fetch('/api/diagnostics');
+                const res = await fetch(`${API_BASE}/api/diagnostics`);
                 const data = await res.json();
                 document.getElementById('diagStatus').textContent = data.status || 'healthy';
                 document.getElementById('diagPdfium').textContent = data.has_pdfium ? 'Available' : 'Missing';
@@ -6391,6 +6530,7 @@ HTML_DASHBOARD = r"""<!DOCTYPE html>
         initWebpageTheme();
         initFormatSwitcher();
         loadHostedFiles();
+        prewarmBackend();
     
     
     
