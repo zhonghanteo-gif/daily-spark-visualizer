@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Universal File Converter & Permanent Host</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,6 +42,10 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+        }
+
+        html, body {
+            overflow-x: clip;
         }
 
         body {
@@ -3151,7 +3155,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 1.1rem 1.25rem 0.9rem;
+            padding: calc(1.1rem + env(safe-area-inset-top, 0px)) 1.25rem 0.9rem;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
             background: rgba(15, 23, 42, 0.6);
             flex-shrink: 0;
@@ -3189,8 +3193,10 @@
             color: #94a3b8;
             font-size: 1.35rem;
             line-height: 1;
-            width: 32px;
-            height: 32px;
+            min-width: 40px;
+            min-height: 40px;
+            width: 40px;
+            height: 40px;
             border-radius: 8px;
             cursor: pointer;
             display: flex;
@@ -3206,10 +3212,12 @@
 
         .drawer-content {
             flex: 1;
+            min-height: 0;
             overflow-y: auto;
             overscroll-behavior: contain;
             -webkit-overflow-scrolling: touch;
-            padding: 0.85rem 1rem 1.25rem;
+            touch-action: pan-y;
+            padding: 0.85rem 1rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
             display: flex;
             flex-direction: column;
             gap: 1.1rem;
@@ -3330,7 +3338,7 @@
         }
 
         .drawer-footer {
-            padding: 0.85rem 1.15rem;
+            padding: 0.85rem 1.15rem calc(0.85rem + env(safe-area-inset-bottom, 0px));
             border-top: 1px solid rgba(255, 255, 255, 0.08);
             background: rgba(15, 23, 42, 0.6);
             flex-shrink: 0;
@@ -3592,7 +3600,7 @@
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
-            touch-action: pan-x;
+            touch-action: pan-x pan-y;
             transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
             max-width: 100%;
             padding-bottom: 4px;
@@ -3613,7 +3621,7 @@
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
             scroll-snap-type: x proximity;
-            touch-action: pan-x;
+            touch-action: pan-x pan-y;
             flex-shrink: 0;
             max-width: 100%;
         }
@@ -3634,7 +3642,7 @@
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
-            touch-action: pan-x;
+            touch-action: pan-x pan-y;
             padding: 0 0 8px 0;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
             margin-bottom: 12px;
@@ -3674,7 +3682,7 @@
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
             scroll-snap-type: x proximity;
-            touch-action: pan-x;
+            touch-action: pan-x pan-y;
             padding: 4px 2px 8px;
         }
         .drawer-theme-carousel::-webkit-scrollbar {
@@ -4181,9 +4189,162 @@
             .btn-landing-primary,
             .btn-landing-secondary,
             .landing-feature-card,
-            .btn-landing-link {
+            .btn-landing-link,
+            .mobile-nav-item {
                 transition: none !important;
                 transform: none !important;
+            }
+        }
+
+        /* ==================== MOBILE BOTTOM NAV & COMPACT MOBILE LAYOUT ==================== */
+        .mobile-bottom-nav {
+            display: none;
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 9000;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 4px;
+            padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+            background: rgba(15, 23, 42, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .mobile-nav-item {
+            min-height: 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            color: #94a3b8;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: background 160ms ease, color 160ms ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .mobile-nav-item.active,
+        .mobile-nav-item:hover {
+            color: #60a5fa;
+            background: rgba(37, 99, 235, 0.14);
+        }
+
+        .mobile-nav-item:focus-visible {
+            outline: 2px solid var(--color-ring);
+            outline-offset: -2px;
+        }
+
+        body.bw-page-light .mobile-bottom-nav,
+        body.bw-mode.bw-page-light .mobile-bottom-nav {
+            background: rgba(255, 255, 255, 0.96);
+            border-top-color: #d4d4d8;
+            box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.08);
+        }
+        body.bw-page-light .mobile-nav-item,
+        body.bw-mode.bw-page-light .mobile-nav-item {
+            color: #52525b;
+        }
+        body.bw-page-light .mobile-nav-item.active,
+        body.bw-mode.bw-page-light .mobile-nav-item.active {
+            color: #09090b;
+            background: #e4e4e7;
+        }
+
+        body.bw-page-dark .mobile-bottom-nav,
+        body.bw-mode.bw-page-dark .mobile-bottom-nav {
+            background: rgba(9, 9, 11, 0.96);
+            border-top-color: #27272a;
+        }
+        body.bw-page-dark .mobile-nav-item.active,
+        body.bw-mode.bw-page-dark .mobile-nav-item.active {
+            color: #ffffff;
+            background: #27272a;
+        }
+
+        body.theme-editorial .mobile-bottom-nav {
+            background: rgba(251, 249, 244, 0.96);
+            border-top-color: #dcd7cb;
+        }
+        body.theme-editorial .mobile-nav-item {
+            color: #57534e;
+        }
+        body.theme-editorial .mobile-nav-item.active {
+            color: #9a3412;
+            background: rgba(154, 52, 18, 0.12);
+        }
+
+        body.theme-liquid-glass .mobile-bottom-nav {
+            background: rgba(15, 23, 42, 0.82);
+            border-top-color: rgba(255, 255, 255, 0.2);
+        }
+
+        body.mobile-view-mode .mobile-bottom-nav {
+            display: grid;
+        }
+
+        body.mobile-view-mode {
+            padding: 16px 12px calc(92px + env(safe-area-inset-bottom, 0px));
+        }
+
+        body.mobile-view-mode .container {
+            max-width: 440px;
+            gap: 18px;
+        }
+
+        body.mobile-view-mode .landing-features-grid {
+            grid-template-columns: 1fr;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 16px 12px calc(92px + env(safe-area-inset-bottom, 0px));
+            }
+            .mobile-bottom-nav {
+                display: grid;
+            }
+            .container {
+                gap: 18px;
+            }
+            .header h1 {
+                font-size: clamp(1.6rem, 6vw, 2.25rem);
+            }
+            .card {
+                padding: 18px 14px;
+            }
+            .files-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .header-controls {
+                width: 100%;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .search-box {
+                width: 100%;
+                min-width: 0;
+            }
+            .landing-bottom-cta {
+                padding: 18px 16px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .landing-hero-cta > button {
+                width: 100%;
+                min-height: 48px;
             }
         }
 
@@ -4237,7 +4398,7 @@
                         <span class="drawer-link-desc">Direct access to photos & videos</span>
                     </div>
                 </button>
-                <a href="/" class="drawer-link active" id="drawerLinkConverter">
+                <a href="./" class="drawer-link active" id="drawerLinkConverter">
                     <span class="drawer-link-icon">⚡</span>
                     <div class="drawer-link-body">
                         <span class="drawer-link-name">Universal File Converter</span>
@@ -4249,6 +4410,15 @@
                     <div class="drawer-link-body">
                         <span class="drawer-link-name">Diagnostics v1.4.0</span>
                         <span class="drawer-link-desc">Cloud health, FFmpeg & library report</span>
+                    </div>
+                </button>
+                <button type="button" class="drawer-link" id="mobileModeToggleBtn" aria-pressed="false" title="Toggle Mobile Layout Mode">
+                    <span class="drawer-link-icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                    </span>
+                    <div class="drawer-link-body">
+                        <span class="drawer-link-name" id="mobileModeToggleLabel">Mobile Layout: Auto</span>
+                        <span class="drawer-link-desc">Compact phone view &amp; bottom bar</span>
                     </div>
                 </button>
             </div>
@@ -4626,7 +4796,7 @@
         </div>
 
         <!-- Hosted Files Card -->
-        <div class="card">
+        <div class="card" id="hostedFilesCard">
             <div class="files-header">
                 <div class="card-title" style="margin-bottom:0;">
                     <span>Hosted Files</span>
@@ -4724,6 +4894,26 @@
             </button>
         </footer>
     </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Mobile navigation">
+        <button type="button" class="mobile-nav-item active" id="mobNavConvert">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <span>Convert</span>
+        </button>
+        <button type="button" class="mobile-nav-item" id="mobNavGallery">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+            <span>Gallery</span>
+        </button>
+        <button type="button" class="mobile-nav-item" id="mobNavFiles">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            <span>Files</span>
+        </button>
+        <button type="button" class="mobile-nav-item" id="mobNavMenu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="8" x2="21" y2="8"></line><line x1="3" y1="16" x2="21" y2="16"></line></svg>
+            <span>Menu</span>
+        </button>
+    </nav>
 
     <!-- Diagnostics Modal -->
     <div class="modal-overlay" id="diagModal">
@@ -5810,6 +6000,66 @@
                 if (openDiag) openDiag.click();
             });
         }
+
+        // Mobile Bottom Navigation & Mobile Layout Mode Toggle
+        (function initMobileControls() {
+            const mobNavConvert = document.getElementById('mobNavConvert');
+            const mobNavGallery = document.getElementById('mobNavGallery');
+            const mobNavFiles = document.getElementById('mobNavFiles');
+            const mobNavMenu = document.getElementById('mobNavMenu');
+            const mobileModeToggleBtn = document.getElementById('mobileModeToggleBtn');
+            const mobileModeToggleLabel = document.getElementById('mobileModeToggleLabel');
+            const mobItems = [mobNavConvert, mobNavGallery, mobNavFiles, mobNavMenu].filter(Boolean);
+
+            function setActiveMobItem(activeEl) {
+                mobItems.forEach(item => item.classList.toggle('active', item === activeEl));
+            }
+
+            if (mobNavConvert) {
+                mobNavConvert.addEventListener('click', () => {
+                    setActiveMobItem(mobNavConvert);
+                    scrollToUploadCard();
+                });
+            }
+            if (mobNavGallery) {
+                mobNavGallery.addEventListener('click', () => {
+                    setActiveMobItem(mobNavGallery);
+                    const pickGalleryBtn = document.getElementById('btnPickGallery');
+                    if (pickGalleryBtn) pickGalleryBtn.click();
+                });
+            }
+            if (mobNavFiles) {
+                mobNavFiles.addEventListener('click', () => {
+                    setActiveMobItem(mobNavFiles);
+                    const filesCard = document.getElementById('hostedFilesCard');
+                    if (filesCard) {
+                        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                        filesCard.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+                    }
+                });
+            }
+            if (mobNavMenu) {
+                mobNavMenu.addEventListener('click', () => {
+                    setActiveMobItem(mobNavMenu);
+                    const hamburger = document.getElementById('navDrawerHamburgerBtn');
+                    if (hamburger) hamburger.click();
+                });
+            }
+
+            function applyMobileViewMode(enabled) {
+                document.body.classList.toggle('mobile-view-mode', !!enabled);
+                if (mobileModeToggleBtn) mobileModeToggleBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+                if (mobileModeToggleLabel) mobileModeToggleLabel.textContent = enabled ? 'Mobile Layout: On' : 'Mobile Layout: Auto';
+                localStorage.setItem('mobile_view_mode', enabled ? 'true' : 'false');
+            }
+
+            applyMobileViewMode(localStorage.getItem('mobile_view_mode') === 'true');
+            if (mobileModeToggleBtn) {
+                mobileModeToggleBtn.addEventListener('click', () => {
+                    applyMobileViewMode(!document.body.classList.contains('mobile-view-mode'));
+                });
+            }
+        })();
     
     
     
@@ -5904,8 +6154,13 @@
         });
 
         // Touch Swipe & Edge Sliding Physics for Mobile Phones
-        // Active swipe zone covers left 45% of screen (or up to 180px) to slide open!
-        const EDGE_SWIPE_THRESHOLD = Math.max(160, window.innerWidth * 0.45);
+        // Left-edge swipe zone keeps vertical page scroll and horizontal strips unobstructed
+        const EDGE_SWIPE_THRESHOLD = 44;
+        const HORIZONTAL_SCROLLER_SELECTOR = '.theme-bar, .theme-switcher, .drawer-nav-tabs, .drawer-theme-carousel, .format-cat-bar, .filter-btn-group, .quick-format-pills, input, textarea, select';
+
+        function isInsideHorizontalScroller(target) {
+            return !!(target && target.closest && target.closest(HORIZONTAL_SCROLLER_SELECTOR));
+        }
 
         window.addEventListener('touchstart', (e) => {
             if (e.touches.length !== 1) return;
@@ -5916,9 +6171,13 @@
             startTime = Date.now();
             isHorizontalGesture = null;
 
-            // Don't intercept range sliders or file inputs
+            // Don't intercept range sliders, form controls, or horizontal swipeable bars
             const targetTag = (e.target.tagName || '').toLowerCase();
             if (targetTag === 'input' && e.target.type === 'range') return;
+            if (isInsideHorizontalScroller(e.target)) {
+                if (isOpen) return;
+                if (startX > 24) return;
+            }
 
             if (!isOpen && startX <= EDGE_SWIPE_THRESHOLD) {
                 isDragging = true;
@@ -5935,8 +6194,8 @@
             const deltaY = touch.clientY - startY;
 
             if (isHorizontalGesture === null) {
-                if (Math.abs(deltaX) > 6 || Math.abs(deltaY) > 6) {
-                    isHorizontalGesture = Math.abs(deltaX) > Math.abs(deltaY) * 1.15;
+                if (Math.abs(deltaX) > 12 || Math.abs(deltaY) > 12) {
+                    isHorizontalGesture = Math.abs(deltaX) > Math.abs(deltaY) * 1.45;
                     if (!isHorizontalGesture) {
                         isDragging = false;
                         return;
@@ -5946,24 +6205,23 @@
 
             if (!isHorizontalGesture) return;
 
-            // Prevent native vertical scroll while swiping drawer horizontally
+            const isSlidingDrawer = (!isOpen && deltaX > 0) || (isOpen && deltaX < 0);
+            if (!isSlidingDrawer) return;
+
+            // Prevent native vertical scroll only while actively sliding the drawer horizontally
             if (e.cancelable) e.preventDefault();
 
             const width = getDrawerWidth();
             if (!isOpen) {
-                if (deltaX > 0) {
-                    const targetX = Math.min(0, -width + deltaX);
-                    setDrawerTransform(targetX, false);
-                    const ratio = (width + targetX) / width;
-                    setBackdropOpacity(ratio, false);
-                }
+                const targetX = Math.min(0, -width + deltaX);
+                setDrawerTransform(targetX, false);
+                const ratio = (width + targetX) / width;
+                setBackdropOpacity(ratio, false);
             } else {
-                if (deltaX < 0) {
-                    const targetX = Math.max(-width, Math.min(0, deltaX));
-                    setDrawerTransform(targetX, false);
-                    const ratio = (width + targetX) / width;
-                    setBackdropOpacity(ratio, false);
-                }
+                const targetX = Math.max(-width, Math.min(0, deltaX));
+                setDrawerTransform(targetX, false);
+                const ratio = (width + targetX) / width;
+                setBackdropOpacity(ratio, false);
             }
         }, { passive: false });
 
@@ -6028,7 +6286,7 @@
         });
 
         // Close drawer when any internal navigation link or trigger is clicked
-        drawer.querySelectorAll('a, .drawer-link:not(#bwPageToggle):not(#toggleSwitcherNavBtn)').forEach(el => {
+        drawer.querySelectorAll('a, .drawer-link:not(#bwPageToggle):not(#toggleSwitcherNavBtn):not(#mobileModeToggleBtn)').forEach(el => {
             el.addEventListener('click', () => {
                 setTimeout(closeDrawer, 120);
             });

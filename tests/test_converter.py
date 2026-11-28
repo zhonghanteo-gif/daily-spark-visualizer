@@ -1007,6 +1007,33 @@ def test_landing_page_design_system():
         assert "zeroblur" not in body.lower()
 
 
+def test_mobile_scroll_and_bottom_nav():
+    """Verify vertical scroll unblocking, gesture guards, safe areas, and mobile bottom nav."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    static_html = (root / "docs" / "index.html").read_text(encoding="utf-8")
+    res = client.get("/")
+    assert res.status_code == 200
+
+    required = [
+        "viewport-fit=cover",
+        "touch-action: pan-x pan-y;",
+        "mobileBottomNav",
+        "mobNavConvert",
+        "mobNavGallery",
+        "mobNavFiles",
+        "mobNavMenu",
+        "mobileModeToggleBtn",
+        "hostedFilesCard",
+        "isInsideHorizontalScroller",
+        "safe-area-inset-bottom",
+    ]
+    for body in (res.text, static_html):
+        assert "touch-action: pan-x;" not in body
+        for token in required:
+            assert token in body
+
+
 
 
 
