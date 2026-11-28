@@ -978,6 +978,35 @@ def test_hybrid_static_app_build():
     assert "resolveBackendUrl" in res.text
 
 
+def test_landing_page_design_system():
+    """Verify persisted ui-ux-pro-max design system and landing page integration."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    master_md = root / "design-system" / "universal-file-converter" / "MASTER.md"
+    landing_md = root / "design-system" / "universal-file-converter" / "pages" / "landing.md"
+    index_html = root / "docs" / "index.html"
+    assert master_md.exists()
+    assert landing_md.exists()
+
+    required_tokens = [
+        "--color-primary",
+        "--color-accent",
+        "heroStartConvertBtn",
+        "heroGalleryBtn",
+        "landingFeaturesSection",
+        "landingBottomCta",
+        "landingFooter",
+        "prefers-reduced-motion",
+    ]
+    res = client.get("/")
+    assert res.status_code == 200
+    static_html = index_html.read_text(encoding="utf-8")
+    for body in (res.text, static_html):
+        for token in required_tokens:
+            assert token in body
+        assert "zeroblur" not in body.lower()
+
+
 
 
 

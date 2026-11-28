@@ -6,9 +6,22 @@
     <title>Universal File Converter & Permanent Host</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,600&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,600&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
+            --color-primary: #EA580C;
+            --color-on-primary: #000000;
+            --color-secondary: #F97316;
+            --color-accent: #2563EB;
+            --color-on-accent: #FFFFFF;
+            --color-background: #1C1917;
+            --color-foreground: #FFFFFF;
+            --color-card: #262321;
+            --color-muted: #2C1E16;
+            --color-muted-foreground: #94A3B8;
+            --color-border: rgba(255, 255, 255, 0.08);
+            --color-destructive: #DC2626;
+            --color-ring: #EA580C;
             --bg-color: #0b0f19;
             --card-bg: #111827;
             --card-border: #1f293d;
@@ -3821,6 +3834,359 @@
             color: #52525b !important;
         }
 
+        /* ==================== LANDING PAGE (UI-UX-PRO-MAX DESIGN SYSTEM) ==================== */
+        .landing-hero-chips {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin: 14px 0 18px;
+        }
+
+        .landing-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 9999px;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            font-size: 0.78rem;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--color-border);
+            color: var(--color-foreground);
+        }
+
+        .landing-chip svg {
+            color: var(--color-secondary);
+            flex-shrink: 0;
+        }
+
+        .landing-hero-cta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .btn-landing-primary {
+            min-height: 44px;
+            padding: 0 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: var(--color-accent);
+            color: var(--color-on-accent);
+            border: 1px solid transparent;
+            border-radius: 10px;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 180ms ease, transform 150ms ease, box-shadow 180ms ease;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-landing-primary:hover {
+            background: #1d4ed8;
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+        }
+
+        .btn-landing-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-landing-primary:focus-visible,
+        .btn-landing-secondary:focus-visible,
+        .btn-landing-link:focus-visible {
+            outline: 2px solid var(--color-ring);
+            outline-offset: 2px;
+        }
+
+        .btn-landing-secondary {
+            min-height: 44px;
+            padding: 0 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--color-foreground);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 180ms ease, border-color 180ms ease, transform 150ms ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-landing-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.35);
+        }
+
+        .btn-landing-secondary:active {
+            transform: scale(0.98);
+        }
+
+        .landing-section {
+            margin-top: 8px;
+        }
+
+        .landing-section-header {
+            margin-bottom: 14px;
+        }
+
+        .landing-section-header h2 {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 4px;
+            letter-spacing: -0.015em;
+        }
+
+        .landing-section-header p {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .landing-features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .landing-features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .landing-feature-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            transition: border-color 180ms ease, box-shadow 180ms ease;
+        }
+
+        .landing-feature-card:hover {
+            border-color: rgba(234, 88, 12, 0.45);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+        }
+
+        .landing-feature-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(37, 99, 235, 0.14);
+            color: #60a5fa;
+            margin-bottom: 12px;
+        }
+
+        .landing-feature-card h3 {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .landing-feature-card p {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            font-size: 0.86rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        .landing-bottom-cta {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 22px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .landing-bottom-cta-text h2 {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .landing-bottom-cta-text p {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            font-size: 0.86rem;
+            color: var(--text-muted);
+        }
+
+        .landing-footer {
+            border-top: 1px solid var(--card-border);
+            padding: 18px 4px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .btn-landing-link {
+            min-height: 44px;
+            padding: 0 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: transparent;
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: border-color 180ms ease, background 180ms ease;
+        }
+
+        .btn-landing-link:hover {
+            border-color: var(--color-primary);
+            background: rgba(234, 88, 12, 0.08);
+        }
+
+        /* Theme Overrides for Landing Sections (Contrast >= 4.5:1 across all 5 styles) */
+        body.bw-page-light .landing-chip,
+        body.bw-mode.bw-page-light .landing-chip {
+            background: #f4f4f5;
+            border-color: #d4d4d8;
+            color: #09090b;
+        }
+        body.bw-page-light .landing-chip svg,
+        body.bw-mode.bw-page-light .landing-chip svg {
+            color: #09090b;
+        }
+        body.bw-page-light .btn-landing-primary,
+        body.bw-mode.bw-page-light .btn-landing-primary {
+            background: #09090b;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        body.bw-page-light .btn-landing-secondary,
+        body.bw-mode.bw-page-light .btn-landing-secondary {
+            background: #ffffff;
+            color: #09090b;
+            border-color: #09090b;
+        }
+        body.bw-page-light .landing-feature-icon,
+        body.bw-mode.bw-page-light .landing-feature-icon {
+            background: #09090b;
+            color: #ffffff;
+        }
+        body.bw-page-light .landing-feature-card h3,
+        body.bw-page-light .landing-section-header h2,
+        body.bw-page-light .landing-bottom-cta-text h2,
+        body.bw-page-light .btn-landing-link {
+            color: #09090b;
+        }
+        body.bw-page-light .landing-feature-card p,
+        body.bw-page-light .landing-section-header p,
+        body.bw-page-light .landing-bottom-cta-text p,
+        body.bw-page-light .landing-footer {
+            color: #3f3f46;
+        }
+
+        body.theme-editorial .landing-chip {
+            background: #f5efe6;
+            border-color: #d6cfc2;
+            color: #1c1917;
+        }
+        body.theme-editorial .landing-chip svg {
+            color: #9a3412;
+        }
+        body.theme-editorial .btn-landing-primary {
+            background: #9a3412;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(154, 52, 18, 0.25);
+        }
+        body.theme-editorial .btn-landing-secondary {
+            background: #faf6ef;
+            color: #1c1917;
+            border-color: #1c1917;
+        }
+        body.theme-editorial .landing-feature-icon {
+            background: rgba(154, 52, 18, 0.12);
+            color: #9a3412;
+        }
+        body.theme-editorial .landing-feature-card h3,
+        body.theme-editorial .landing-section-header h2,
+        body.theme-editorial .landing-bottom-cta-text h2,
+        body.theme-editorial .btn-landing-link {
+            color: #1c1917;
+        }
+        body.theme-editorial .landing-feature-card p,
+        body.theme-editorial .landing-section-header p,
+        body.theme-editorial .landing-bottom-cta-text p,
+        body.theme-editorial .landing-footer {
+            color: #44403c;
+        }
+
+        body.bw-page-dark .landing-chip,
+        body.bw-mode.bw-page-dark .landing-chip {
+            background: #18181b;
+            border-color: #3f3f46;
+            color: #fafafa;
+        }
+        body.bw-page-dark .btn-landing-primary,
+        body.bw-mode.bw-page-dark .btn-landing-primary {
+            background: #ffffff;
+            color: #09090b;
+            box-shadow: none;
+        }
+        body.bw-page-dark .btn-landing-secondary,
+        body.bw-mode.bw-page-dark .btn-landing-secondary {
+            background: #18181b;
+            color: #ffffff;
+            border-color: #52525b;
+        }
+        body.bw-page-dark .landing-feature-icon {
+            background: #27272a;
+            color: #fafafa;
+        }
+
+        body.theme-liquid-glass .landing-feature-card,
+        body.theme-liquid-glass .landing-bottom-cta {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .btn-landing-primary,
+            .btn-landing-secondary,
+            .landing-feature-card,
+            .btn-landing-link {
+                transition: none !important;
+                transform: none !important;
+            }
+        }
+
     </style>
 </head>
 <body>
@@ -4014,6 +4380,32 @@
             <h1>Universal File Converter</h1>
             <p>Convert images, documents, and spreadsheets. Hosted permanently at <code>/files</code>.</p>
 
+            <div class="landing-hero-chips" aria-label="Key highlights">
+                <span class="landing-chip">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    <span>Instant On-Device Photos</span>
+                </span>
+                <span class="landing-chip">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <span>24/7 Zero-Sleep Access</span>
+                </span>
+                <span class="landing-chip">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    <span>768 KB Mobile Shield</span>
+                </span>
+            </div>
+
+            <div class="landing-hero-cta">
+                <button type="button" class="btn-landing-primary" id="heroStartConvertBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <span>Start Converting</span>
+                </button>
+                <button type="button" class="btn-landing-secondary" id="heroGalleryBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                    <span>Open Photo Gallery</span>
+                </button>
+            </div>
+
             <!-- Webpage Display Style Switcher (Editorial, Soft Liquid Glass, Modern Dark, B&W Light, B&W Dark) -->
             <div class="theme-bar" id="themeBar">
                 <span class="theme-bar-label">Display Style:</span>
@@ -4044,7 +4436,7 @@
         </div>
 
         <!-- Upload & Convert Card -->
-        <div class="card">
+        <div class="card" id="uploadCard">
             <div class="card-title">
                 <span>Upload & Convert</span>
             </div>
@@ -4272,6 +4664,65 @@
                 </div>
             </div>
         </div>
+
+        <!-- Landing Features Showcase -->
+        <section class="landing-section" id="landingFeaturesSection" aria-labelledby="featuresHeading">
+            <div class="landing-section-header">
+                <h2 id="featuresHeading">Built for Speed on Phone &amp; Desktop</h2>
+                <p>Convert photos privately on-device or route documents and spreadsheets to the cloud backend.</p>
+            </div>
+            <div class="landing-features-grid">
+                <article class="landing-feature-card">
+                    <div class="landing-feature-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    </div>
+                    <h3>Instant On-Device Photos</h3>
+                    <p>Converts JPG, PNG, and WEBP locally in your browser with zero upload wait and optional Black &amp; White output.</p>
+                </article>
+                <article class="landing-feature-card">
+                    <div class="landing-feature-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                    </div>
+                    <h3>Documents &amp; Spreadsheets</h3>
+                    <p>Converts PDF, DOCX, RTF, TXT, Markdown, HTML, CSV, XLSX, and JSON cleanly with formatting preserved.</p>
+                </article>
+                <article class="landing-feature-card">
+                    <div class="landing-feature-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    </div>
+                    <h3>Mobile Shield Chunking</h3>
+                    <p>Automatically splits large camera photos and files into 768 KB chunks to prevent cellular upload timeouts.</p>
+                </article>
+                <article class="landing-feature-card">
+                    <div class="landing-feature-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                    </div>
+                    <h3>Always-Online Hybrid Cloud</h3>
+                    <p>Global static CDN loads in under a second even when your laptop is closed, pre-warming the cloud backend automatically.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Bottom CTA Section -->
+        <section class="landing-bottom-cta" id="landingBottomCta">
+            <div class="landing-bottom-cta-text">
+                <h2>Ready to convert your files?</h2>
+                <p>No sign-up required. Pick from your phone gallery or drop any file above.</p>
+            </div>
+            <button type="button" class="btn-landing-primary" id="footerStartConvertBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                <span>Convert Now</span>
+            </button>
+        </section>
+
+        <!-- Footer -->
+        <footer class="landing-footer" id="landingFooter">
+            <span>Universal File Converter &bull; Images &middot; Documents &middot; Spreadsheets &middot; Video</span>
+            <button type="button" class="btn-landing-link" id="footerDiagBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                <span>System Diagnostics</span>
+            </button>
+        </footer>
     </div>
 
     <!-- Diagnostics Modal -->
@@ -5333,6 +5784,32 @@
         initFormatSwitcher();
         loadHostedFiles();
         prewarmBackend();
+
+        // Landing CTA & Footer Handlers
+        function scrollToUploadCard() {
+            const card = document.getElementById('uploadCard');
+            if (!card) return;
+            const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            card.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+        }
+        const heroStartConvertBtn = document.getElementById('heroStartConvertBtn');
+        const footerStartConvertBtn = document.getElementById('footerStartConvertBtn');
+        const heroGalleryBtn = document.getElementById('heroGalleryBtn');
+        const footerDiagBtn = document.getElementById('footerDiagBtn');
+        if (heroStartConvertBtn) heroStartConvertBtn.addEventListener('click', scrollToUploadCard);
+        if (footerStartConvertBtn) footerStartConvertBtn.addEventListener('click', scrollToUploadCard);
+        if (heroGalleryBtn) {
+            heroGalleryBtn.addEventListener('click', () => {
+                const pickGalleryBtn = document.getElementById('btnPickGallery');
+                if (pickGalleryBtn) pickGalleryBtn.click();
+            });
+        }
+        if (footerDiagBtn) {
+            footerDiagBtn.addEventListener('click', () => {
+                const openDiag = document.getElementById('openDiagBtn');
+                if (openDiag) openDiag.click();
+            });
+        }
     
     
     
