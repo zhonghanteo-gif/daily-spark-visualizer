@@ -64,81 +64,19 @@ def test_dashboard_endpoint():
     assert "Mobile Shield" in response.text
     assert "btnPickCamera" in response.text
     assert "btnPickDocs" in response.text
-    assert "navZeroBlurBtn" in response.text
-    assert "btnZeroBlurEnginePage" in response.text
-    assert "calloutLaunchZeroBlurBtn" in response.text
+    assert "navZeroBlurBtn" not in response.text
+    assert "btnZeroBlurEnginePage" not in response.text
+    assert "calloutLaunchZeroBlurBtn" not in response.text
 
 
-def test_zeroblur_page_endpoint():
-    response = client.get("/zeroblur")
-    assert response.status_code == 200
-    assert "ZeroBlur Engine Studio" in response.text
-    assert "backToConverterBtn" in response.text
-    assert "comparisonCanvas" in response.text
-    assert "splitRangeSlider" in response.text
-    assert "btnRunBrowserMaster" in response.text
-    assert "btnRunCloudMaster" in response.text
-    assert "zeroblurThemeBtn" in response.text
-    assert "view-converter" in response.text
-    assert "footerBackToConverterBtn" in response.text
-    assert "Cache-Control" in response.headers
-    assert "no-cache" in response.headers["Cache-Control"]
-
-
-def test_zeroblur_themes_and_selection_navigation():
-    response = client.get("/zeroblur")
-    assert response.status_code == 200
-    # 5 themes switcher
-    assert "themeBtnEditorial" in response.text
-    assert "themeBtnLiquidGlass" in response.text
-    assert "themeBtnColor" in response.text
-    assert "themeBtnBwLight" in response.text
-    assert "themeBtnBwDark" in response.text
-    assert "zeroblurThemeToggle" in response.text
-    assert "toggleZeroblurSwitcherNavBtn" in response.text
-    assert "liquid-bg-orbs" in response.text
-
-    # Stepper navigation bar
-    assert "selection-stepper-bar" in response.text
-    assert "pill-step-platform" in response.text
-    assert "pill-step-footage" in response.text
-    assert "pill-step-fps" in response.text
-    assert "pill-step-unsharp" in response.text
-    assert "pill-step-switches" in response.text
-    assert "pill-step-master" in response.text
-
-    # Modular selection blocks
-    assert "step-platform" in response.text
-    assert "step-footage" in response.text
-    assert "step-fps" in response.text
-    assert "step-unsharp" in response.text
-    assert "step-switches" in response.text
-    assert "step-master" in response.text
-
-    # Selection navigation buttons (Next/Prev)
-    assert "btn-step-next" in response.text
-    assert "btn-step-prev" in response.text
-    assert "data-next-step" in response.text
-    assert "data-prev-step" in response.text
-
-    # Clean View toggle
-    assert "btnToggleCleanMode" in response.text
-    assert "cleanModeStatusText" in response.text
-    assert "btnExpandAllSelections" in response.text
-
-    # Selection summary badges
-    assert "summaryPlatform" in response.text
-    assert "summaryFootage" in response.text
-    assert "summaryMasterStatus" in response.text
-    assert "fpsValueBadge" in response.text
-    assert "labelSharpenVal" in response.text
-    assert "labelDurationVal" in response.text
-
-    # Tab navigation rows & Left-side alignment
-    assert "page-nav-row" in response.text
-    assert "btn-nav-next-tab" in response.text
-    assert "btn-nav-prev-tab" in response.text
-    assert "justify-start" in response.text
+def test_zeroblur_removed():
+    """Verify ZeroBlur Engine Studio and its endpoints have been completely removed."""
+    assert client.get("/zeroblur").status_code == 404
+    assert client.get("/formats").status_code == 404
+    assert client.post("/api/v1/optimize").status_code == 404
+    res = client.get("/")
+    assert res.status_code == 200
+    assert "zeroblur" not in res.text.lower()
 
 
 def test_converter_navigation_options_left_aligned():
@@ -156,54 +94,17 @@ def test_converter_navigation_options_left_aligned():
     assert "btn-bw-toggle" not in header_top
 
 
-def test_formats_page_alias():
-    response = client.get("/formats")
-    assert response.status_code == 200
-    assert "ZeroBlur Engine Studio" in response.text
-    assert "backToConverterBtn" in response.text
-    assert "view-converter" in response.text
-    assert "Cache-Control" in response.headers
-
-
 def test_diagnostics_endpoint():
     response = client.get("/api/diagnostics")
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "healthy"
     assert data["version"] == "1.4.0"
-    assert data.get("zeroblur_engine") is True
+    assert "zeroblur_engine" not in data
     assert "has_ffmpeg" in data
     assert "has_pdfium" in data
     assert "has_docx" in data
     assert "logs" in data
-
-
-def test_zeroblur_optimize_endpoint(tmp_path):
-    from app import HAS_FFMPEG
-    if not HAS_FFMPEG:
-        # If no ffmpeg on host, it should return 501
-        dummy_file = tmp_path / "test.mp4"
-        dummy_file.write_bytes(b"dummy")
-        with open(dummy_file, "rb") as f:
-            resp = client.post("/api/v1/optimize", files={"file": ("test.mp4", f, "video/mp4")})
-        assert resp.status_code == 501
-    else:
-        # Generate tiny valid MP4 via ffmpeg
-        src_mp4 = tmp_path / "sample.mp4"
-        subprocess.run(
-            ["ffmpeg", "-y", "-f", "lavfi", "-i", "testsrc=duration=0.5:size=160x120:rate=15",
-             "-c:v", "libx264", "-pix_fmt", "yuv420p", str(src_mp4)],
-            capture_output=True, check=True
-        )
-        with open(src_mp4, "rb") as f:
-            resp = client.post(
-                "/api/v1/optimize",
-                files={"file": ("sample.mp4", f, "video/mp4")},
-                data={"platform": "shorts", "target_fps": "30", "sharpen_strength": "0.5", "audio_normalize": "true"}
-            )
-        assert resp.status_code == 200
-        assert resp.headers["content-type"] == "video/mp4"
-        assert len(resp.content) > 500
 
 
 def test_client_log_endpoint():
@@ -1021,8 +922,8 @@ def test_video_mp4_conversion(tmp_path):
 
 
 def test_slide_navigation_drawer_and_gestures():
-    """Verify left slide-out navigation drawer with touch gesture sliding across converter and zeroblur."""
-    # 1. Test Universal File Converter (/)
+    """Verify left slide-out navigation drawer with touch gesture sliding on converter."""
+    # Test Universal File Converter (/)
     res_dash = client.get("/")
     assert res_dash.status_code == 200
     assert "navDrawerHamburgerBtn" in res_dash.text
@@ -1031,7 +932,7 @@ def test_slide_navigation_drawer_and_gestures():
     assert "slideNavBackdrop" in res_dash.text
     assert "btnCloseNavDrawer" in res_dash.text
     assert "drawerLinkConverter" in res_dash.text
-    assert "drawerLinkZeroBlur" in res_dash.text
+    assert "drawerLinkZeroBlur" not in res_dash.text
     assert "drawer-format-cat-trigger" in res_dash.text
     assert "drawer-theme-pill" in res_dash.text
     assert "drawer-nav-tabs" in res_dash.text
@@ -1041,25 +942,6 @@ def test_slide_navigation_drawer_and_gestures():
     assert "touchstart" in res_dash.text
     assert "touchmove" in res_dash.text
     assert "touchend" in res_dash.text
-
-    # 2. Test ZeroBlur Engine Studio (/zeroblur)
-    res_zb = client.get("/zeroblur")
-    assert res_zb.status_code == 200
-    assert "navDrawerHamburgerBtn" in res_zb.text
-    assert "btn-hamburger" in res_zb.text
-    assert "slideNavDrawer" in res_zb.text
-    assert "slideNavBackdrop" in res_zb.text
-    assert "btnCloseNavDrawer" in res_zb.text
-    assert "drawer-tab-trigger" in res_zb.text
-    assert "drawer-step-trigger" in res_zb.text
-    assert "drawer-theme-pill" in res_zb.text
-    assert "drawerLinkConverter" in res_zb.text
-    assert "drawerLinkZeroBlur" in res_zb.text
-    assert "initSlideNavigationDrawer" in res_zb.text
-    assert "EDGE_SWIPE_THRESHOLD" in res_zb.text
-    assert "touchstart" in res_zb.text
-    assert "touchmove" in res_zb.text
-    assert "touchend" in res_zb.text
 
 
 def test_direct_gallery_access():
